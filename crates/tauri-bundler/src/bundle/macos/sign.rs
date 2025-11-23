@@ -11,6 +11,7 @@ use std::{
 
 use crate::{error::NotarizeAuthError, Entitlements, Settings};
 
+#[derive(Debug)]
 pub struct SignTarget {
   pub path: PathBuf,
   pub is_an_executable: bool,

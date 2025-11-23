@@ -41,13 +41,14 @@ use std::{
   process::Command,
 };
 
-const NESTED_CODE_FOLDER: [&str; 6] = [
+const NESTED_CODE_FOLDER: [&str; 7] = [
   "MacOS",
   "Frameworks",
   "Plugins",
   "Helpers",
   "XPCServices",
   "Libraries",
+  "LaunchServices",
 ];
 
 /// Bundles the project.
@@ -107,6 +108,12 @@ pub fn bundle_project(settings: &Settings) -> crate::Result<Vec<PathBuf>> {
   }));
 
   copy_custom_files_to_bundle(&bundle_directory, settings)?;
+
+  add_nested_code_sign_path(
+    &bundle_directory.join("Library"),
+    &bundle_directory.join("Library"),
+    &mut sign_paths,
+  );
 
   if settings.no_sign() {
     log::warn!("Skipping signing due to --no-sign flag.",);
@@ -597,7 +604,7 @@ fn add_nested_code_sign_path(src_path: &Path, dest_path: &Path, sign_paths: &mut
               path: dest_path,
               is_an_executable: false,
             });
-          } else if ext.is_none() {
+          } else {
             sign_paths.push(SignTarget {
               path: dest_path,
               is_an_executable: true,
